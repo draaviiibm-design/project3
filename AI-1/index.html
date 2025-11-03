@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Packing Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .packing-list {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .packing-list h2 {
+            color: #2575fc;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 10px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .item:hover {
+            background-color: #f9f9f9;
+        }
+
+        .item input[type="checkbox"] {
+            margin-right: 15px;
+            transform: scale(1.5);
+            accent-color: #2575fc;
+        }
+
+        .item label {
+            font-size: 1.1rem;
+            cursor: pointer;
+            flex-grow: 1;
+        }
+
+        .item.checked label {
+            text-decoration: line-through;
+            color: #888;
+        }
+
+        .item-icon {
+            font-size: 1.5rem;
+            margin-right: 10px;
+        }
+
+        .progress-container {
+            margin-top: 25px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            height: 12px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(to right, #6a11cb, #2575fc);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .progress-text {
+            text-align: center;
+            margin-top: 10px;
+            font-weight: bold;
+            color: #2575fc;
+        }
+
+        .chatbot {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            height: 500px;
+        }
+
+        .chatbot h2 {
+            color: #2575fc;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .chat-messages {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 10px;
+            border: 1px solid #eee;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            background: #f9f9f9;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            padding: 10px 15px;
+            border-radius: 18px;
+            max-width: 80%;
+            line-height: 1.4;
+        }
+
+        .bot-message {
+            background: #e6f0ff;
+            border-bottom-left-radius: 5px;
+            align-self: flex-start;
+        }
+
+        .user-message {
+            background: #2575fc;
+            color: white;
+            border-bottom-right-radius: 5px;
+            align-self: flex-end;
+            margin-left: auto;
+        }
+
+        .chat-input {
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input input {
+            flex-grow: 1;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            outline: none;
+            font-size: 1rem;
+        }
+
+        .chat-input button {
+            background: #2575fc;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            padding: 0 20px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .chat-input button:hover {
+            background: #1a68e3;
+        }
+
+        .suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .suggestion {
+            background: #f0f5ff;
+            border: 1px solid #d0e0ff;
+            border-radius: 20px;
+            padding: 8px 15px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .suggestion:hover {
+            background: #e0ebff;
+        }
+
+        .completion-message {
+            text-align: center;
+            margin-top: 20px;
+            padding: 15px;
+            background: #e8f5e9;
+            border-radius: 10px;
+            color: #2e7d32;
+            font-weight: bold;
+            display: none;
+        }
+
+        .typing-indicator {
+            display: inline-block;
+            margin-left: 5px;
+        }
+
+        .typing-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #888;
+            margin: 0 2px;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0.8); opacity: 0.5; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Student Packing Assistant</h1>
+            <p class="subtitle">Never forget your essentials again!</p>
+        </header>
+
+        <div class="main-content">
+            <div class="packing-list">
+                <h2>Essential Items Checklist</h2>
+                <div class="item" id="item-id">
+                    <input type="checkbox" id="id-card">
+                    <span class="item-icon">🪪</span>
+                    <label for="id-card">ID Card</label>
+                </div>
+                <div class="item" id="item-notebook">
+                    <input type="checkbox" id="notebook">
+                    <span class="item-icon">📓</span>
+                    <label for="notebook">Notebook</label>
+                </div>
+                <div class="item" id="item-pen">
+                    <input type="checkbox" id="pen">
+                    <span class="item-icon">✏️</span>
+                    <label for="pen">Pen</label>
+                </div>
+                <div class="item" id="item-water">
+                    <input type="checkbox" id="water-bottle">
+                    <span class="item-icon">💧</span>
+                    <label for="water-bottle">Water Bottle</label>
+                </div>
+                
+                <div class="progress-container">
+                    <div class="progress-bar" id="progress-bar"></div>
+                </div>
+                <div class="progress-text" id="progress-text">0% Complete</div>
+                
+                <div class="completion-message" id="completion-message">
+                    🎉 Great job! You've packed all your essentials!
+                </div>
+            </div>
+
+            <div class="chatbot">
+                <h2>Packing Assistant</h2>
+                <div class="chat-messages" id="chat-messages">
+                    <div class="message bot-message">
+                        Hi 👋, do you want me to remind you of your items?
+                    </div>
+                </div>
+                
+                <div class="suggestions">
+                    <div class="suggestion" data-message="Yes, please remind me">Yes, please remind me</div>
+                    <div class="suggestion" data-message="What should I pack?">What should I pack?</div>
+                    <div class="suggestion" data-message="Help me check my items">Help me check my items</div>
+                </div>
+                
+                <div class="chat-input">
+                    <input type="text" id="user-input" placeholder="Type your message here...">
+                    <button id="send-btn">Send</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elements
+            const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+            const progressBar = document.getElementById('progress-bar');
+            const progressText = document.getElementById('progress-text');
+            const completionMessage = document.getElementById('completion-message');
+            const chatMessages = document.getElementById('chat-messages');
+            const userInput = document.getElementById('user-input');
+            const sendBtn = document.getElementById('send-btn');
+            const suggestions = document.querySelectorAll('.suggestion');
+            
+            // Update progress function
+            function updateProgress() {
+                const checkedCount = document.querySelectorAll('input[type="checkbox"]:checked').length;
+                const totalCount = checkboxes.length;
+                const percentage = (checkedCount / totalCount) * 100;
+                
+                progressBar.style.width = percentage + '%';
+                progressText.textContent = Math.round(percentage) + '% Complete';
+                
+                if (percentage === 100) {
+                    completionMessage.style.display = 'block';
+                } else {
+                    completionMessage.style.display = 'none';
+                }
+                
+                // Update item styling
+                checkboxes.forEach(checkbox => {
+                    const item = checkbox.parentElement;
+                    if (checkbox.checked) {
+                        item.classList.add('checked');
+                    } else {
+                        item.classList.remove('checked');
+                    }
+                });
+            }
+            
+            // Add event listeners to checkboxes
+            checkboxes.forEach(checkbox => {
+                checkbox.addEventListener('change', updateProgress);
+            });
+            
+            // Initialize progress
+            updateProgress();
+            
+            // Chatbot functionality
+            function addMessage(message, isUser = false) {
+                const messageDiv = document.createElement('div');
+                messageDiv.classList.add('message');
+                messageDiv.classList.add(isUser ? 'user-message' : 'bot-message');
+                messageDiv.textContent = message;
+                chatMessages.appendChild(messageDiv);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+            
+            function showTypingIndicator() {
+                const typingDiv = document.createElement('div');
+                typingDiv.classList.add('message', 'bot-message');
+                typingDiv.id = 'typing-indicator';
+                typingDiv.innerHTML = 'Assistant is typing<span class="typing-indicator"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></span>';
+                chatMessages.appendChild(typingDiv);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+            
+            function hideTypingIndicator() {
+                const typingIndicator = document.getElementById('typing-indicator');
+                if (typingIndicator) {
+                    typingIndicator.remove();
+                }
+            }
+            
+            function botResponse(userMessage) {
+                showTypingIndicator();
+                
+                // Simulate thinking time
+                setTimeout(() => {
+                    hideTypingIndicator();
+                    
+                    let response = "";
+                    
+                    if (userMessage.toLowerCase().includes('remind') || 
+                        userMessage.toLowerCase().includes('yes') ||
+                        userMessage.toLowerCase().includes('help')) {
+                        
+                        const uncheckedItems = [];
+                        checkboxes.forEach(checkbox => {
+                            if (!checkbox.checked) {
+                                uncheckedItems.push(checkbox.nextElementSibling.nextElementSibling.textContent);
+                            }
+                        });
+                        
+                        if (uncheckedItems.length === 0) {
+                            response = "Great! You've packed all your essential items. You're all set for the day! 🎒";
+                        } else {
+                            response = "Don't forget to pack: " + uncheckedItems.join(', ') + ". These are essential for your day!";
+                        }
+                    } else if (userMessage.toLowerCase().includes('what') || 
+                               userMessage.toLowerCase().includes('pack')) {
+                        response = "Based on your checklist, you should pack: ID Card, Notebook, Pen, and Water Bottle. These are the essentials every student needs!";
+                    } else if (userMessage.toLowerCase().includes('thank')) {
+                        response = "You're welcome! Happy to help you stay organized. 😊";
+                    } else {
+                        response = "I'm here to help you remember your essential items. You can ask me to remind you what to pack or check your current progress.";
+                    }
+                    
+                    addMessage(response);
+                }, 1000 + Math.random() * 1000);
+            }
+            
+            // Send message function
+            function sendMessage() {
+                const message = userInput.value.trim();
+                if (message) {
+                    addMessage(message, true);
+                    userInput.value = '';
+                    botResponse(message);
+                }
+            }
+            
+            // Event listeners
+            sendBtn.addEventListener('click', sendMessage);
+            userInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+            
+            suggestions.forEach(suggestion => {
+                suggestion.addEventListener('click', function() {
+                    const message = this.getAttribute('data-message');
+                    addMessage(message, true);
+                    botResponse(message);
+                });
+            });
+            
+            // Initial bot message after a short delay
+            setTimeout(() => {
+                addMessage("I can help you keep track of your packing progress and remind you of anything you might be missing. Just let me know how I can assist!");
+            }, 1500);
+        });
+    </script>
+</body>
+</html>
